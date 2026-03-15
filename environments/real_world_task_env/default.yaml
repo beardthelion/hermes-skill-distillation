@@ -1,0 +1,45 @@
+env:
+  # Task selection
+  categories:
+    - coding
+    - web_research
+    - file_ops
+    - sysadmin
+    - data_analysis
+  difficulties:
+    - easy
+    - medium
+    - hard
+  shuffle: true
+  seed: 42
+
+  # Agent config
+  enabled_toolsets:
+    - terminal
+    - file
+    - web
+  max_agent_turns: 20
+  agent_temperature: 0.7
+  terminal_backend: "local"   # use "modal" for isolated sandboxes in production
+  terminal_timeout: 60
+
+  # Reward weights
+  weight_completion: 0.6
+  weight_efficiency: 0.2
+  weight_recovery: 0.2
+
+  # Atropos / training
+  max_token_length: 16000
+  use_wandb: false
+  wandb_name: "hermes-real-world-tasks"
+  eval_handling: "STOP_TRAIN"
+  steps_per_eval: 50
+
+  # SFT output (for process mode)
+  data_path_to_save_groups: "trajectories.jsonl"
+
+openai:
+  base_url: "https://openrouter.ai/api/v1"
+  model_name: "NousResearch/Hermes-4-14B"
+  server_type: "openai"
+  health_check: false

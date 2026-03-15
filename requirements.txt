@@ -1,0 +1,11 @@
+# Install hermes-agent first:
+#   pip install git+https://github.com/NousResearch/hermes-agent.git
+#
+# Install atropos:
+#   pip install git+https://github.com/NousResearch/atropos.git
+
+# Optional: for Modal cloud sandboxes
+# modal>=0.70.0
+
+# For RL training metrics
+wandb>=0.17.0

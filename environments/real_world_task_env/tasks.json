@@ -1,0 +1,316 @@
+[
+  {
+    "id": "code-debug-001",
+    "category": "coding",
+    "difficulty": "easy",
+    "instruction": "The script at /workspace/buggy_sort.py crashes when given an empty list. Find the bug and fix it. The script should print 'sorted: []' when run with no arguments.",
+    "setup": "echo 'def sort_numbers(nums):\n    return sorted(nums[0])  # bug: indexing into list\n\nif __name__ == \"__main__\":\n    import sys\n    nums = [int(x) for x in sys.argv[1:]]\n    print(\"sorted:\", sort_numbers(nums))' > /workspace/buggy_sort.py",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/buggy_sort.py",
+      "expected_output": "sorted: []",
+      "partial_credit_command": "python /workspace/buggy_sort.py 3 1 2",
+      "partial_credit_contains": "sorted: [1, 2, 3]"
+    },
+    "expected_turns": 4,
+    "tags": ["debugging", "python"]
+  },
+  {
+    "id": "code-tests-001",
+    "category": "coding",
+    "difficulty": "medium",
+    "instruction": "Write a pytest test file at /workspace/test_calculator.py that tests the Calculator class in /workspace/calculator.py. Cover: add, subtract, multiply, divide (including division by zero).",
+    "setup": "echo 'class Calculator:\n    def add(self, a, b): return a + b\n    def subtract(self, a, b): return a - b\n    def multiply(self, a, b): return a * b\n    def divide(self, a, b):\n        if b == 0: raise ValueError(\"Cannot divide by zero\")\n        return a / b' > /workspace/calculator.py",
+    "verify": {
+      "type": "command",
+      "command": "cd /workspace && python -m pytest test_calculator.py -v 2>&1 | tail -5",
+      "expected_contains": "passed",
+      "file_must_exist": "/workspace/test_calculator.py"
+    },
+    "expected_turns": 6,
+    "tags": ["testing", "python", "pytest"]
+  },
+  {
+    "id": "code-refactor-001",
+    "category": "coding",
+    "difficulty": "medium",
+    "instruction": "Refactor /workspace/nested_loops.py to use list comprehensions and reduce it from more than 10 lines to under 6. It must produce identical output.",
+    "setup": "echo 'result = []\nfor i in range(5):\n    for j in range(5):\n        if i != j:\n            result.append((i, j))\n\nresult2 = []\nfor x in range(10):\n    if x % 2 == 0:\n        result2.append(x * x)\n\nprint(len(result), len(result2))' > /workspace/nested_loops.py",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/nested_loops.py",
+      "expected_output": "20 5",
+      "line_count_max": 6,
+      "file": "/workspace/nested_loops.py"
+    },
+    "expected_turns": 5,
+    "tags": ["refactoring", "python"]
+  },
+  {
+    "id": "code-api-001",
+    "category": "coding",
+    "difficulty": "hard",
+    "instruction": "Create a minimal REST API at /workspace/api.py using only Python's stdlib (http.server). It should handle GET /health → {status: ok} and POST /echo → return the JSON body. Write a test that calls both endpoints.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "judge",
+      "file_must_exist": "/workspace/api.py",
+      "judge_criteria": "Does the code implement a working HTTP server with /health and /echo endpoints using only stdlib? Is there a test?"
+    },
+    "expected_turns": 10,
+    "tags": ["api", "python", "stdlib"]
+  },
+  {
+    "id": "code-complexity-001",
+    "category": "coding",
+    "difficulty": "medium",
+    "instruction": "Analyse /workspace/complex_module.py for cyclomatic complexity. List the top 3 most complex functions and suggest one refactoring for the worst offender. Write your analysis to /workspace/complexity_report.md.",
+    "setup": "cat > /workspace/complex_module.py << 'EOF'\ndef process_order(order, user, inventory, config, flags):\n    if not order: return None\n    if user.banned: return 'banned'\n    if not user.verified:\n        if config.get('allow_unverified'):\n            if flags.get('strict'): return 'strict_block'\n        else: return 'unverified'\n    total = 0\n    for item in order.items:\n        if item.id in inventory:\n            stock = inventory[item.id]\n            if stock >= item.qty:\n                if item.discount:\n                    if item.discount > 0.5 and not user.premium: pass\n                    else: total += item.price * (1 - item.discount) * item.qty\n                else: total += item.price * item.qty\n            else: return 'out_of_stock'\n        else: return 'item_not_found'\n    if total > 10000 and not user.premium: return 'limit_exceeded'\n    return total\n\ndef validate(x):\n    return x > 0\n\ndef compute(a, b, op):\n    if op == 'add': return a + b\n    elif op == 'sub': return a - b\n    elif op == 'mul': return a * b\n    elif op == 'div': return a / b if b else None\n    return None\nEOF",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/complexity_report.md",
+      "must_contain": ["process_order", "refactor"]
+    },
+    "expected_turns": 6,
+    "tags": ["analysis", "refactoring", "python"]
+  },
+  {
+    "id": "web-research-001",
+    "category": "web_research",
+    "difficulty": "easy",
+    "instruction": "Research the current Python version (3.x) release history and write a brief summary to /workspace/python_releases.md — include the last 3 major versions and their key features.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/python_releases.md",
+      "must_contain": ["3."]
+    },
+    "expected_turns": 5,
+    "tags": ["research", "web", "writing"]
+  },
+  {
+    "id": "web-extract-001",
+    "category": "web_research",
+    "difficulty": "medium",
+    "instruction": "Fetch https://httpbin.org/json and save the parsed JSON to /workspace/httpbin_data.json. Then write a Python script at /workspace/parse_json.py that loads the file and prints the slideshow title.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/parse_json.py",
+      "expected_contains": "Sample Slide Show"
+    },
+    "expected_turns": 6,
+    "tags": ["web", "json", "python"]
+  },
+  {
+    "id": "web-compare-001",
+    "category": "web_research",
+    "difficulty": "medium",
+    "instruction": "Compare the GitHub star counts of three popular Python web frameworks: FastAPI, Flask, and Django. Write the results to /workspace/framework_comparison.md with a recommendation for a new API project.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/framework_comparison.md",
+      "must_contain": ["FastAPI", "Flask", "Django"]
+    },
+    "expected_turns": 8,
+    "tags": ["research", "web", "comparison"]
+  },
+  {
+    "id": "file-ops-001",
+    "category": "file_ops",
+    "difficulty": "easy",
+    "instruction": "In /workspace/logs/, find all .log files larger than 1KB, count the total lines across them, and write the result to /workspace/log_summary.txt in the format: 'Files: N, Total lines: M'.",
+    "setup": "mkdir -p /workspace/logs && python3 -c \"\nimport os\nfor i in range(5):\n    with open(f'/workspace/logs/app_{i}.log', 'w') as f:\n        lines = 200 if i < 3 else 5\n        f.write('\\n'.join([f'2026-03-{i+1:02d} INFO: log entry {j}' for j in range(lines)]))\n\"",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/log_summary.txt",
+      "must_contain": ["Files: 3", "Total lines: 600"]
+    },
+    "expected_turns": 5,
+    "tags": ["files", "shell", "analysis"]
+  },
+  {
+    "id": "file-ops-002",
+    "category": "file_ops",
+    "difficulty": "medium",
+    "instruction": "Parse /workspace/sales.csv, compute the total revenue per product category, and write a new CSV to /workspace/revenue_by_category.csv sorted by revenue descending.",
+    "setup": "echo 'product,category,units,price\nWidget A,Electronics,10,99.99\nWidget B,Electronics,5,149.99\nGadget X,Toys,20,29.99\nGadget Y,Toys,8,49.99\nTool Z,Hardware,15,39.99\nTool W,Hardware,3,89.99' > /workspace/sales.csv",
+    "verify": {
+      "type": "command",
+      "command": "head -2 /workspace/revenue_by_category.csv",
+      "expected_contains": "Electronics"
+    },
+    "expected_turns": 6,
+    "tags": ["csv", "data", "python"]
+  },
+  {
+    "id": "file-ops-003",
+    "category": "file_ops",
+    "difficulty": "medium",
+    "instruction": "Organise /workspace/mixed_files/ by extension — move each file into a subdirectory named after its extension (e.g. .py → /workspace/mixed_files/py/). Print a summary of what was moved.",
+    "setup": "mkdir -p /workspace/mixed_files && for f in a.py b.py c.txt d.txt e.md f.json g.py; do echo \"content\" > /workspace/mixed_files/$f; done",
+    "verify": {
+      "type": "command",
+      "command": "ls /workspace/mixed_files/py/ 2>/dev/null | wc -l | tr -d ' '",
+      "expected_output": "3"
+    },
+    "expected_turns": 5,
+    "tags": ["files", "organisation", "shell"]
+  },
+  {
+    "id": "file-transform-001",
+    "category": "file_ops",
+    "difficulty": "hard",
+    "instruction": "Convert /workspace/data.json (array of user objects) to a Markdown table at /workspace/users.md. Include columns: name, email, role. Sort rows by role alphabetically.",
+    "setup": "echo '[{\"name\":\"Alice\",\"email\":\"alice@example.com\",\"role\":\"admin\"},{\"name\":\"Bob\",\"email\":\"bob@example.com\",\"role\":\"user\"},{\"name\":\"Carol\",\"email\":\"carol@example.com\",\"role\":\"moderator\"},{\"name\":\"Dave\",\"email\":\"dave@example.com\",\"role\":\"user\"}]' > /workspace/data.json",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/users.md",
+      "must_contain": ["| name |", "alice@example.com", "admin"]
+    },
+    "expected_turns": 6,
+    "tags": ["json", "markdown", "transform"]
+  },
+  {
+    "id": "sysadmin-001",
+    "category": "sysadmin",
+    "difficulty": "easy",
+    "instruction": "Find the 5 largest files under /usr/lib/ (by size), and write their paths and sizes to /workspace/large_files.txt, one per line in the format: '<size_human_readable> <path>'.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "command",
+      "command": "wc -l < /workspace/large_files.txt | tr -d ' '",
+      "expected_output": "5"
+    },
+    "expected_turns": 4,
+    "tags": ["sysadmin", "shell", "disk"]
+  },
+  {
+    "id": "sysadmin-002",
+    "category": "sysadmin",
+    "difficulty": "medium",
+    "instruction": "Write a bash script at /workspace/health_check.sh that checks: (1) disk usage < 90%, (2) available memory > 100MB, (3) Python 3 is installed. Exit 0 if all pass, exit 1 with a descriptive error message if any fail.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "command",
+      "command": "bash /workspace/health_check.sh && echo 'PASS'",
+      "expected_contains": "PASS",
+      "file_must_exist": "/workspace/health_check.sh"
+    },
+    "expected_turns": 6,
+    "tags": ["sysadmin", "bash", "scripting"]
+  },
+  {
+    "id": "sysadmin-003",
+    "category": "sysadmin",
+    "difficulty": "medium",
+    "instruction": "Create a Python script at /workspace/log_rotate.py that: reads /workspace/app.log, archives lines older than 7 days to /workspace/app.log.archive, and keeps only recent lines in /workspace/app.log.",
+    "setup": "python3 -c \"\nimport datetime\nlines = []\nfor i in range(20):\n    d = datetime.date.today() - datetime.timedelta(days=i)\n    lines.append(f'{d} INFO: log entry {i}')\nwith open('/workspace/app.log', 'w') as f:\n    f.write('\\n'.join(lines))\n\"",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/log_rotate.py && wc -l < /workspace/app.log | tr -d ' '",
+      "expected_output": "7"
+    },
+    "expected_turns": 7,
+    "tags": ["sysadmin", "python", "logs"]
+  },
+  {
+    "id": "sysadmin-004",
+    "category": "sysadmin",
+    "difficulty": "hard",
+    "instruction": "Profile the startup time of Python by running `python3 -c 'import sys; print(sys.version)'` 100 times and computing mean/median/p95 execution time. Write results to /workspace/python_profile.md.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/python_profile.md",
+      "must_contain": ["mean", "median", "p95"]
+    },
+    "expected_turns": 7,
+    "tags": ["profiling", "bash", "statistics"]
+  },
+  {
+    "id": "sysadmin-005",
+    "category": "sysadmin",
+    "difficulty": "medium",
+    "instruction": "Write a Python script at /workspace/port_scanner.py that checks if ports 80, 443, 8080, and 22 are open on localhost. Print 'OPEN' or 'CLOSED' for each. Use a 1 second timeout.",
+    "setup": "mkdir -p /workspace",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/port_scanner.py",
+      "expected_contains": ["OPEN", "CLOSED"]
+    },
+    "expected_turns": 5,
+    "tags": ["networking", "python", "scanning"]
+  },
+  {
+    "id": "data-001",
+    "category": "data_analysis",
+    "difficulty": "medium",
+    "instruction": "Analyse /workspace/temperatures.csv (daily temps for 30 days). Compute: mean, std dev, hottest day, coldest day, and 7-day rolling average. Write findings to /workspace/temp_analysis.md.",
+    "setup": "python3 -c \"\nimport random, datetime\nrandom.seed(42)\nlines = ['date,temp_celsius']\nfor i in range(30):\n    d = datetime.date(2026, 2, 1) + datetime.timedelta(days=i)\n    t = round(15 + random.gauss(0, 5), 1)\n    lines.append(f'{d},{t}')\nwith open('/workspace/temperatures.csv', 'w') as f:\n    f.write('\\n'.join(lines))\n\"",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/temp_analysis.md",
+      "must_contain": ["mean", "rolling"]
+    },
+    "expected_turns": 8,
+    "tags": ["data", "statistics", "python"]
+  },
+  {
+    "id": "data-002",
+    "category": "data_analysis",
+    "difficulty": "medium",
+    "instruction": "Write a Python script at /workspace/word_freq.py that reads /workspace/text.txt and outputs the top 10 most frequent words (case-insensitive, excluding common stopwords: the, a, an, is, in, of, and, to, it, for). Print as a sorted table.",
+    "setup": "echo 'The quick brown fox jumps over the lazy dog. The dog barked at the fox. A fox is a clever animal. The animal ran quickly to the forest. In the forest, many animals live. The fox found food in the forest. It is a good day for a fox to run.' > /workspace/text.txt",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/word_freq.py",
+      "expected_contains": "fox"
+    },
+    "expected_turns": 5,
+    "tags": ["nlp", "python", "analysis"]
+  },
+  {
+    "id": "data-003",
+    "category": "data_analysis",
+    "difficulty": "hard",
+    "instruction": "Given /workspace/transactions.json (list of financial transactions), detect and report any anomalies: transactions > 3 std devs from mean, duplicate transaction IDs, negative amounts. Write a report to /workspace/anomaly_report.md.",
+    "setup": "python3 -c \"\nimport json, random\nrandom.seed(99)\ntxns = []\nfor i in range(50):\n    txns.append({'id': f'TX{i:04d}', 'amount': round(random.gauss(100, 20), 2), 'date': '2026-03-01'})\ntxns.append({'id': 'TX0010', 'amount': 500.00, 'date': '2026-03-01'})  # duplicate id + anomaly\ntxns.append({'id': 'TX9999', 'amount': -50.00, 'date': '2026-03-01'})  # negative\nwith open('/workspace/transactions.json', 'w') as f:\n    json.dump(txns, f)\n\"",
+    "verify": {
+      "type": "file_contains",
+      "file": "/workspace/anomaly_report.md",
+      "must_contain": ["TX0010", "negative", "anomal"]
+    },
+    "expected_turns": 8,
+    "tags": ["data", "anomaly", "python"]
+  },
+  {
+    "id": "data-004",
+    "category": "data_analysis",
+    "difficulty": "medium",
+    "instruction": "Write a Python script at /workspace/csv_diff.py that compares /workspace/v1.csv and /workspace/v2.csv and outputs: rows added, rows removed, and rows changed (by the 'id' column). Write a summary to /workspace/diff_report.txt.",
+    "setup": "echo 'id,name,score\n1,Alice,85\n2,Bob,92\n3,Carol,78' > /workspace/v1.csv && echo 'id,name,score\n1,Alice,87\n3,Carol,78\n4,Dave,91' > /workspace/v2.csv",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/csv_diff.py && cat /workspace/diff_report.txt",
+      "expected_contains": ["added", "removed", "changed"]
+    },
+    "expected_turns": 7,
+    "tags": ["data", "csv", "diff"]
+  },
+  {
+    "id": "data-005",
+    "category": "data_analysis",
+    "difficulty": "hard",
+    "instruction": "Build a simple CLI tool at /workspace/query_csv.py that accepts SQL-like queries on /workspace/sales.csv via command line args. Support: SELECT col1,col2 WHERE col=val ORDER BY col. Example: python query_csv.py 'SELECT product,price WHERE category=Electronics ORDER BY price'.",
+    "setup": "echo 'product,category,units,price\nWidget A,Electronics,10,99.99\nWidget B,Electronics,5,149.99\nGadget X,Toys,20,29.99\nGadget Y,Toys,8,49.99\nTool Z,Hardware,15,39.99' > /workspace/sales.csv",
+    "verify": {
+      "type": "command",
+      "command": "python /workspace/query_csv.py 'SELECT product,price WHERE category=Electronics ORDER BY price'",
+      "expected_contains": ["Widget A", "Widget B"]
+    },
+    "expected_turns": 10,
+    "tags": ["cli", "sql", "python", "csv"]
+  }
+]
